@@ -1,5 +1,6 @@
 {
     "require": {
-        "atk4/dsql": "dev-master"
+        "atk4/core": "~2.1.0",
+        "atk4/dsql": "~2.0.0"
     }
 }

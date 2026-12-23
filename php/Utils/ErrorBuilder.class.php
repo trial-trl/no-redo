@@ -56,14 +56,14 @@ class ErrorBuilder {
   
   public function throwError(int $status, string $to = self::TO_JSON): string {
     if (!in_array($to, [self::TO_JSON])) {
-      throw new Exception('Unsupported format type');
+      throw new \Exception('Unsupported format type');
     }
     http_response_code($status);
     echo $this->format($to);
     exit;
   }
   
-  public function format(string $to = null) {
+  public function format(?string $to = null) {
     $formatted = [
       'error' => [
         'code'       => $this->code,
