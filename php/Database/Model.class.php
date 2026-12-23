@@ -53,7 +53,7 @@ abstract class Model implements \JsonSerializable {
    * @throws \UnexpectedValueException
    * @throws \InvalidArgumentException  
    */
-  protected function __construct($proxy, int $id = null) {
+  protected function __construct($proxy, ?int $id = null) {
     $is_class_name = is_string($proxy);
     if ($is_class_name && !class_exists($proxy)) {
       throw new \UnexpectedValueException;
@@ -109,22 +109,13 @@ abstract class Model implements \JsonSerializable {
   }
   
   /**
-   * 
-   * @throws \InvalidArgumentException
+   * What goes to the database in the place of a value, or null to send it as it came. Only a date object needs it.
+   * Texts are never guessed: strtotime() takes even the letter A for a date, and a text may start with { or [.
    * 
    * Created on 16/02/2020 02:24:34
    */
   protected static function parseValue(&$value) {
-    if (is_string($value) && ($value[0] === '{' || $value[0] === '[')) {
-      $tmp = json_decode($value, true);
-      if (json_last_error() == JSON_ERROR_NONE) {
-        $raw = ($value[0] === '{' ? static::getIdentifier($value) : null) ?? $value;
-        $value = $tmp;
-      }
-    } else if ($value instanceof DateTime || (is_string($value) && (bool) strtotime($value))) {
-      $raw = static::parseDate($value);
-    }
-    return $raw ?? null;
+    return $value instanceof \DateTimeInterface ? $value->format('Y-m-d H:i:s') : null;
   }
   
   /**
@@ -233,29 +224,31 @@ abstract class Model implements \JsonSerializable {
    */
   public function delete() : bool {
     if ($this->inDatabase()) {
-      return $this->getProxy()->deleteById($this->getId());
+      return $this->getProxy()->delete($this->getId());
     }
     return false;
   }
   
   /**
+   * Turns the text of a date into an object
    * 
-   * @param DateTime|string $obj
-   * @return string
+   * @param DateTime|string $obj  It becomes the object, or false when the text is not a date
+   * @return string               The date as the database takes it
    * @throws \InvalidArgumentException
    */
   protected static function parseDate(&$obj): string {
     $is_datetime = $obj instanceof DateTime;
     $is_str      = is_string($obj);
     if ($is_str) {
-      $str = $obj;
+      $str = $text = $obj;
       $str = preg_replace('/\b\d{4}-\d{2}-\d{2}\b/', 'Y-m-d', $str);
       $str = preg_replace('/\b\d{2}\/\d{2}\/\d{4}\b/', 'm/d/Y', $str);
       $str = preg_replace('/\b\d{2}\.\d{2}\.\d{4}\b/', 'd.m.Y', $str);
       $str = preg_replace('/\b\d{2}:\d{2}\b:\d{2}\b/', 'H:i:s', $str);
       $str = preg_replace('/\b\d{2}:\d{2}\b/', 'H:i', $str);
       $str = preg_replace('/\.\d{3}\b/', '.v', $str);
-      $obj = DateTime::createFromFormat($str, $obj);
+      $obj = DateTime::createFromFormat($str, $text);
+      $str = $text;
     } else if ($is_datetime) {
       $str = $obj->format('Y-m-d H:i:s');
     } else {
@@ -309,6 +302,7 @@ abstract class Model implements \JsonSerializable {
     return $model;
   }
   
+  #[\ReturnTypeWillChange]
   public function jsonSerialize() {
     return $this->toArray();
   }
