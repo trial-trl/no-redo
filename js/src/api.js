@@ -1297,6 +1297,11 @@ window.T = ( () => {
 
                     success() {
 
+                        // The block was destroyed (the user left the screen) before its files arrived
+                        if ( !that.name ) {
+                            return;
+                        }
+
                         var blockInstanceClass = MVC.Block.config.exports[ that.name.charAt( 0 ).toUpperCase() + that.name.slice( 1 ) ];
                         
                         _constructor();
