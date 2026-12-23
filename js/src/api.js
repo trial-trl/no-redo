@@ -331,18 +331,18 @@ window.T = ( () => {
         T.HOST    = location.protocol + '//' + location.hostname + 
                       ( location.port ? ':' + location.port : '' );
         T.LIBRARY = T.HOST    + '/no-redo';
-        T.BOWER   = T.LIBRARY + '/bower_components';
+        T.MODULES = T.LIBRARY + '/node_modules';
         T.CSS     = T.LIBRARY + '/css';
         T.API     = T.LIBRARY + '/js/src';
-        T.LOADJS  = T.BOWER   + '/loadjs/dist/loadjs.min.js';
+        T.LOADJS  = T.MODULES + '/loadjs/dist/loadjs.min.js';
         
         T.setHost = function ( url ) {
             T.HOST    = url;
             T.LIBRARY = T.HOST    + '/no-redo';
-            T.BOWER   = T.LIBRARY + '/bower_components';
+            T.MODULES = T.LIBRARY + '/node_modules';
             T.CSS     = T.LIBRARY + '/css';
             T.API     = T.LIBRARY + '/js/src';
-            T.LOADJS  = T.BOWER   + '/loadjs/dist/loadjs.min.js';
+            T.LOADJS  = T.MODULES + '/loadjs/dist/loadjs.min.js';
         };
 
         T.Constants = {

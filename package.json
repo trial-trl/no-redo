@@ -1,8 +1,17 @@
 {
   "name": "@trl/noredo",
   "version": "0.1.0",
-  "keywords": ["util", "functional", "server", "client", "browser"],
+  "keywords": [
+    "util",
+    "functional",
+    "server",
+    "client",
+    "browser"
+  ],
   "author": "Cliente",
   "contributors": [],
-  "dependencies": {}
+  "dependencies": {
+    "loadjs": "^4.3.0"
+  },
+  "private": true
 }
