@@ -42,7 +42,7 @@ window.T = ( ( T ) => {
                 if ( !( expires instanceof Date ) ) {
                     throw new TypeError();
                 }
-                document.cookie = name + '=' + value + ( expires ? ';expires=' + expires.toUTCString() : null ) + ( path ? ';path=' + path : null ) + ( domain ? ';domain=' + domain : null );
+                document.cookie = name + '=' + value + ( expires ? ';expires=' + expires.toUTCString() : '' ) + ( path ? ';path=' + path : '' ) + ( domain ? ';domain=' + domain : '' );
             },
 
             getAllKeys() {

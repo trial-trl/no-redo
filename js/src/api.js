@@ -331,18 +331,18 @@ window.T = ( () => {
         T.HOST    = location.protocol + '//' + location.hostname + 
                       ( location.port ? ':' + location.port : '' );
         T.LIBRARY = T.HOST    + '/no-redo';
-        T.BOWER   = T.LIBRARY + '/bower_components';
+        T.MODULES = T.LIBRARY + '/node_modules';
         T.CSS     = T.LIBRARY + '/css';
         T.API     = T.LIBRARY + '/js/src';
-        T.LOADJS  = T.BOWER   + '/loadjs/dist/loadjs.min.js';
+        T.LOADJS  = T.MODULES + '/loadjs/dist/loadjs.min.js';
         
         T.setHost = function ( url ) {
             T.HOST    = url;
             T.LIBRARY = T.HOST    + '/no-redo';
-            T.BOWER   = T.LIBRARY + '/bower_components';
+            T.MODULES = T.LIBRARY + '/node_modules';
             T.CSS     = T.LIBRARY + '/css';
             T.API     = T.LIBRARY + '/js/src';
-            T.LOADJS  = T.BOWER   + '/loadjs/dist/loadjs.min.js';
+            T.LOADJS  = T.MODULES + '/loadjs/dist/loadjs.min.js';
         };
 
         T.Constants = {
@@ -1030,6 +1030,24 @@ window.T = ( () => {
 
                 },
 
+                /**
+                 * Listens to something outside the block, such as the window, only while the block is on the page.
+                 * The script of a block runs again on every visit: with addEventListener the listeners pile up.
+                 */
+                listen( target, eventType, listener ) {
+
+                    if ( !this.__listeners ) {
+
+                        return;
+
+                    }
+
+                    this.__outside = this.__outside || [];
+                    this.__outside.push( [ target, eventType, listener ] );
+                    target.addEventListener( eventType, listener );
+
+                },
+
                 hasListener( eventType ) {
 
                     var allEventKeys = Object.getOwnPropertyNames( this.__listeners );
@@ -1109,6 +1127,9 @@ window.T = ( () => {
                 },
 
                 destroy() {
+
+                    ( this.__outside || [] ).forEach( ( l ) => l[ 0 ].removeEventListener( l[ 1 ], l[ 2 ] ) );
+                    this.__outside = null;
 
                     if ( this.__element ) {
 
@@ -1275,6 +1296,11 @@ window.T = ( () => {
                     },
 
                     success() {
+
+                        // The block was destroyed (the user left the screen) before its files arrived
+                        if ( !that.name ) {
+                            return;
+                        }
 
                         var blockInstanceClass = MVC.Block.config.exports[ that.name.charAt( 0 ).toUpperCase() + that.name.slice( 1 ) ];
                         

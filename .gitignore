@@ -1,2 +1,4 @@
+# left over from Bower: can be deleted
 /bower_components/
+/node_modules/
 /php/vendor/

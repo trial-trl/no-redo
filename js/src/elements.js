@@ -104,16 +104,22 @@ window.T = ( ( T ) => {
             if ( !this.isAttached() ) return;
             
             this.hide();
-            setTimeout( function () {
+            clearTimeout( this.pending );
+            this.pending = setTimeout( function () {
                 this.parent.removeChild( this.view );
             }.bind( this ), 10 );
         };
 
         Element.prototype.attach = function () {
-            if ( this.isAttached() ) return;
+            // Attached again before it was removed: without this, the removal would still happen, and the page stay blank
+            clearTimeout( this.pending );
+            if ( this.isAttached() ) {
+                this.show();
+                return;
+            }
             
             this.parent.appendChild( this.view );
-            setTimeout( function () {
+            this.pending = setTimeout( function () {
                 this.show();
             }.bind( this ), 10 );
         };
