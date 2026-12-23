@@ -80,7 +80,6 @@ function url_exists(string $url): bool {
     curl_setopt($ch, CURLOPT_NOBODY, true);
     curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
     return $code == 200;
 }
 
@@ -92,7 +91,6 @@ function get_user_agent(): array {
   $ch = curl_init('https://helloacm.com/api/parse-user-agent');
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
   $agent = json_decode(curl_exec($ch), true);
-  curl_close($ch);
   return $agent;
 }
 

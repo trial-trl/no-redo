@@ -142,7 +142,7 @@ abstract class Proxy implements Proxy\IProxy {
    * 
    * @param string $alias
    */
-  protected function addAlias(string $alias = null) {
+  protected function addAlias(?string $alias = null) {
     if (!empty($alias)) {
       if ($alias === 'table') {
         $this->alias = $this->getTable();
@@ -186,7 +186,7 @@ abstract class Proxy implements Proxy\IProxy {
    * @param array $columns
    * @return type
    */
-  public function get($model = null, callable $cb = null, array $columns = []) {
+  public function get($model = null, ?callable $cb = null, array $columns = []) {
     $model_id = $model !== null ? $this->getIdentifier($model) : null;
     $dsql = $this->getConnection()->dsql();
     $columns = $this->parseColumns($columns);
@@ -214,7 +214,7 @@ abstract class Proxy implements Proxy\IProxy {
    * @param array $opts
    * @return array
    */
-  public function getAll(callable $cb = null, array $columns = [], array $opts = []): array {
+  public function getAll(?callable $cb = null, array $columns = [], array $opts = []): array {
     $dsql = $this->getConnection()->dsql();
     $columns = $this->parseColumns($columns);
     return $this->getConnection()->atomic(function () use ($dsql, $cb, $columns, $opts) {
@@ -235,9 +235,9 @@ abstract class Proxy implements Proxy\IProxy {
   
   /**
    * 
-   * @param type $model
+   * @param Model|int $model
    * @param array $changes
-   * @return bool
+   * @return bool Saving without changes is not a failure: errors are thrown
    */
   public function edit($model, array $changes): bool {
     $model_id = $this->getIdentifier($model);
@@ -245,8 +245,8 @@ abstract class Proxy implements Proxy\IProxy {
     foreach ($changes as $k => $v) {
       $q->set($k, $v);
     }
-    $update = $q->where(self::ID, $model_id)->update();
-    return $update->rowCount() > 0;
+    $q->where(self::ID, $model_id)->update();
+    return true;
   }
 
   /**
@@ -342,7 +342,7 @@ abstract class Proxy implements Proxy\IProxy {
    * 
    * Created on 16/02/2020 11:11:10
    */
-  public function generateJson(array $columns = [], string $alias = null): string {
+  public function generateJson(array $columns = [], ?string $alias = null): string {
     $columns = $this->parseColumns($columns, false);
     if (!empty($alias)) {
       $this->addAlias($alias);
