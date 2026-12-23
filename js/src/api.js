@@ -1030,6 +1030,24 @@ window.T = ( () => {
 
                 },
 
+                /**
+                 * Listens to something outside the block, such as the window, only while the block is on the page.
+                 * The script of a block runs again on every visit: with addEventListener the listeners pile up.
+                 */
+                listen( target, eventType, listener ) {
+
+                    if ( !this.__listeners ) {
+
+                        return;
+
+                    }
+
+                    this.__outside = this.__outside || [];
+                    this.__outside.push( [ target, eventType, listener ] );
+                    target.addEventListener( eventType, listener );
+
+                },
+
                 hasListener( eventType ) {
 
                     var allEventKeys = Object.getOwnPropertyNames( this.__listeners );
@@ -1109,6 +1127,9 @@ window.T = ( () => {
                 },
 
                 destroy() {
+
+                    ( this.__outside || [] ).forEach( ( l ) => l[ 0 ].removeEventListener( l[ 1 ], l[ 2 ] ) );
+                    this.__outside = null;
 
                     if ( this.__element ) {
 
